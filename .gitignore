@@ -5,3 +5,4 @@
 .vscode/ipch
 .cache
 include/wifi_config.h
+compile_commands.json
