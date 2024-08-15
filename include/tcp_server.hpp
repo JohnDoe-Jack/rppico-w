@@ -1,9 +1,8 @@
 #pragma once
 
-#include <Wifi.h>
+#include <WiFi.h>
 
 #include "wifi_config.h"
-
 
 class TcpServer
 {
@@ -15,7 +14,7 @@ public:
     subnet = IPAddress(255, 255, 255, 0);
     primaryDNS = IPAddress(1, 1, 1, 1);
 
-   WiFi.config(local_IP, gateway, subnet, primaryDNS);
+    WiFi.config(local_IP, gateway, subnet, primaryDNS);
 
     Serial.printf("Connecting to %s\n", WIFI_SSID);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
@@ -37,7 +36,7 @@ public:
     Serial.println(PORT);
   }
 
-  WiFiClient &connectClient()
+  WiFiClient & connectClient()
   {
     client = server.accept();
     return client;

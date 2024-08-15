@@ -2,9 +2,7 @@
 
 #include <string>
 
-#include "api/String.h"
 #include "tcp_server.hpp"
-
 
 TcpServer tcp_server;
 
@@ -17,7 +15,7 @@ void setup()
 
 void loop()
 {
-    digitalWrite(LED_BUILTIN, HIGH);
+  digitalWrite(LED_BUILTIN, HIGH);
   // Wait for a new client to connect
   auto client = tcp_server.connectClient();
   if (!client) return;
