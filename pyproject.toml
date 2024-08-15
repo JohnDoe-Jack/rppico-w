@@ -1,0 +1,26 @@
+[project]
+name = "rppico-w"
+version = "0.1.0"
+description = "Add your description here"
+authors = [
+    { name = "JohnDoe-Jack", email = "makaroni.aori0421@gmail.com" }
+]
+dependencies = [
+    "platformio>=6.1.15",
+]
+readme = "README.md"
+requires-python = ">= 3.8"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.rye]
+managed = true
+dev-dependencies = []
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/rppico_w"]
