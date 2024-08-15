@@ -4,3 +4,4 @@
 .vscode/launch.json
 .vscode/ipch
 .cache
+include/wifi_config.h

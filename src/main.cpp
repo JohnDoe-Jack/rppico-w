@@ -1,13 +1,33 @@
 #include <Arduino.h>
+
+#include <string>
+
+#include "api/String.h"
+#include "tcp_server.hpp"
+
+
+TcpServer tcp_server;
+
 void setup()
-{                                // 初期設定
-  pinMode(LED_BUILTIN, OUTPUT);  // LED端子を出力に設定
+{
+  Serial.begin(115200);
+  delay(100);
 }
+
 void loop()
 {
-  // メイン処理（繰り返し）
-  digitalWrite(LED_BUILTIN, HIGH);  // LEDを点灯
-  delay(500);                       // 0.5秒待つ
-  digitalWrite(LED_BUILTIN, LOW);   // LEDを消灯
-  delay(500);                       // 0.5秒待つ
+  // Wait for a new client to connect
+  auto client = tcp_server.connectClient();
+  if (!client) return;
+  Serial.println("New client connected.");
+  while (client.connected()) {
+    if (!client.available()) break;
+    String data = client.readStringUntil('\n');
+    Serial.print("Received: ");
+    Serial.println(data);
+    client.println("Echo: " + data);
+  }
+
+  client.stop();
+  Serial.println("Client disconnected.");
 }
