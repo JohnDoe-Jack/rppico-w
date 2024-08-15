@@ -10,9 +10,15 @@ class TcpServer
 public:
   TcpServer()
   {
+    local_IP = IPAddress(192, 168, 101, 200);
+    gateway = IPAddress(192, 168, 101, 254);
+    subnet = IPAddress(255, 255, 255, 0);
+    primaryDNS = IPAddress(1, 1, 1, 1);
+
+   WiFi.config(local_IP, gateway, subnet, primaryDNS);
+
     Serial.printf("Connecting to %s\n", WIFI_SSID);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-
     while (WiFi.status() != WL_CONNECTED) {
       delay(500);
       Serial.print(".");
@@ -42,4 +48,8 @@ public:
 private:
   WiFiServer server;
   WiFiClient client;
+  IPAddress local_IP;
+  IPAddress gateway;
+  IPAddress subnet;
+  IPAddress primaryDNS;
 };

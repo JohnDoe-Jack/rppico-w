@@ -12,10 +12,12 @@ void setup()
 {
   Serial.begin(115200);
   delay(100);
+  pinMode(LED_BUILTIN, OUTPUT);
 }
 
 void loop()
 {
+    digitalWrite(LED_BUILTIN, HIGH);
   // Wait for a new client to connect
   auto client = tcp_server.connectClient();
   if (!client) return;
