@@ -2,6 +2,8 @@
 
 #include <WiFi.h>
 
+#include "Arduino.h"
+#include "WiFiClass.h"
 #include "wifi_config.h"
 
 class TcpServer
@@ -17,13 +19,15 @@ public:
     WiFi.config(local_IP, gateway, subnet, primaryDNS);
 
     Serial.printf("Connecting to %s\n", WIFI_SSID);
+    WiFi.mode(WIFI_STA);
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
-    while (WiFi.status() != WL_CONNECTED) {
-      delay(500);
-      Serial.print(".");
+
+    while (WiFi.waitForConnectResult() != WL_CONNECTED) {
+      Serial.println("Connection Failed! Rebooting...");
+      delay(5000);
+      rp2040.restart();
     }
 
-    Serial.println();
     Serial.println("Wifi connected.");
 
     // Print the IP address

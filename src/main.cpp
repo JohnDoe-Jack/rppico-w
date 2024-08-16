@@ -1,10 +1,11 @@
 #include <Arduino.h>
+#include <ArduinoOTA.h>
+#include <ESP8266WiFi.h>
+#include <ESP8266mDNS.h>
+#include <WiFiUdp.h>
 
-#include <string>
-
+#include "Updater_Signing.h"
 #include "tcp_server.hpp"
-
-TcpServer tcp_server;
 
 void setup()
 {
@@ -16,6 +17,8 @@ void setup()
 void loop()
 {
   digitalWrite(LED_BUILTIN, HIGH);
+  static TcpServer tcp_server;
+
   // Wait for a new client to connect
   auto client = tcp_server.connectClient();
   if (!client) return;
@@ -29,5 +32,7 @@ void loop()
   }
 
   client.stop();
-  Serial.println("Client disconnected.");
+  Serial.println("Client disconnected");
+  digitalWrite(LED_BUILTIN, LOW);
+  delay(500);
 }
