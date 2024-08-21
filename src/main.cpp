@@ -1,25 +1,21 @@
-#include <Arduino.h>
 #include <ArduinoOTA.h>
 #include <ESP8266WiFi.h>
 #include <ESP8266mDNS.h>
 #include <WiFiUdp.h>
 
-#include <memory>
-
-#include "RP2040_PWM.h"
 #include "Updater_Signing.h"
+#include "pwm.hpp"
 #include "tcp_server.hpp"
 
-RP2040_PWM * PWM_Instance;
-
 void pwm_interrupt_handler() {}
+
+PWM pwm(5);
 
 void setup()
 {
   Serial.begin(115200);
   delay(100);
   pinMode(LED_BUILTIN, OUTPUT);
-  PWM_Instance = new RP2040_PWM(10, 1000, 500);
 }
 
 void loop()
