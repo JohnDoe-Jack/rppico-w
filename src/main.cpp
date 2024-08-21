@@ -4,14 +4,22 @@
 #include <ESP8266mDNS.h>
 #include <WiFiUdp.h>
 
+#include <memory>
+
+#include "RP2040_PWM.h"
 #include "Updater_Signing.h"
 #include "tcp_server.hpp"
+
+RP2040_PWM * PWM_Instance;
+
+void pwm_interrupt_handler() {}
 
 void setup()
 {
   Serial.begin(115200);
   delay(100);
   pinMode(LED_BUILTIN, OUTPUT);
+  PWM_Instance = new RP2040_PWM(10, 1000, 500);
 }
 
 void loop()
