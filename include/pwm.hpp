@@ -10,8 +10,9 @@
 class PWM
 {
 private:
-  void pwm_interrupt_handler()
+  static void pwm_interrupt_handler()
   {
+    PWM
     pwm_clear_irq(PWM_slice_num);
     gpio_put(InterruptPin, HIGH);
 
@@ -21,7 +22,8 @@ private:
   }
 
 public:
-  PWM(const uint8_t PWMPin)
+  PWM(const uint8_t _PWMPin, const uint8_t _InterruptPin)
+  : PWMPin(_PWMPin), InterruptPin(_InterruptPin)
   {
     pinMode(InterruptPin, OUTPUT);
     pinMode(PWMPin, OUTPUT);
@@ -38,7 +40,7 @@ public:
 
 private:
   uint PWM_slice_num;
-  static constexpr uint8_t InterruptPin = 0;
-  static constexpr uint8_t PWMPin = 5;
+  uint8_t InterruptPin;
+  uint8_t PWMPin;
   static constexpr uint PWMFreq = 10000;
 };
