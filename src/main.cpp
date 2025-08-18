@@ -1,80 +1,54 @@
-#include <Arduino.h>
+#include "LGFX_config.hpp"
+#include "partyparrot.h"
 
-#include <cstdint>
+static LGFX lcd;
+static LGFX_Sprite sprite[10];
 
-#include "Bootsel.h"
-#include "hardware/pwm.h"
-#include "pico/types.h"
-#include "tcp_server.hpp"
+static uint32_t count = 0;
+static float zoom = 0;
 
-constexpr uint8_t InterruptPin = 1;
-constexpr uint PWMFreq = 10000;  // 10 kHz
-
-uint PWM_slice_num;
-
-void resetWithBootsel()
-{
-  if (BOOTSEL) {
-    delay(10);
-    while (BOOTSEL);
-    delay(10);
-    rp2040.reboot();
-  }
-}
-
-void pwmInterrputHandler()
-{
-  pwm_clear_irq(PWM_slice_num);
-  gpio_put(InterruptPin, HIGH);
-  int old_time = micros();
-  gpio_put(InterruptPin, LOW);
-}
-
-void setupLEDPWM(const uint8_t _PWMPin, const uint8_t _InterruptPin)
-{
-  pinMode(_InterruptPin, OUTPUT);
-  pinMode(_PWMPin, OUTPUT);
-
-  PWM_slice_num = pwm_gpio_to_slice_num(_PWMPin);
-  pwm_clear_irq(PWM_slice_num);
-  pwm_set_irq_enabled(PWM_slice_num, true);
-  irq_set_exclusive_handler(PWM_IRQ_WRAP, pwmInterrputHandler);
-  irq_set_enabled(PWM_IRQ_WRAP, true);
-
-  analogWriteFreq(PWMFreq);
-  analogWrite(_PWMPin, 127);
-}
+extern const unsigned char parrot00[];
+extern const unsigned char parrot01[];
+extern const unsigned char parrot02[];
+extern const unsigned char parrot03[];
+extern const unsigned char parrot04[];
+extern const unsigned char parrot05[];
+extern const unsigned char parrot06[];
+extern const unsigned char parrot07[];
+extern const unsigned char parrot08[];
+extern const unsigned char parrot09[];
 
 void setup()
 {
-  Serial.begin(115200);
-  delay(100);
-  // 組み込みLEDを点灯
-  pinMode(LED_BUILTIN, OUTPUT);
-  // GPIO 0番に接続されたLEDを点灯
-  setupLEDPWM(1, 0);
+  lcd.init();
+  lcd.setRotation(0);
+  if (lcd.width() < lcd.height()) {
+    lcd.setRotation(lcd.getRotation() ^ 1);
+  }
+
+  zoom = (float)lcd.width() / 128;
+  float ztmp = (float)lcd.height() / 96;
+  if (zoom > ztmp) {
+    zoom = ztmp;
+  }
+
+  lcd.setPivot(lcd.width() >> 1, lcd.height() >> 1);
+  lcd.fillScreen(0xFFFFFFU);
+
+  sprite[0].createFromBmp(parrot00);
+  sprite[1].createFromBmp(parrot01);
+  sprite[2].createFromBmp(parrot02);
+  sprite[3].createFromBmp(parrot03);
+  sprite[4].createFromBmp(parrot04);
+  sprite[5].createFromBmp(parrot05);
+  sprite[6].createFromBmp(parrot06);
+  sprite[7].createFromBmp(parrot07);
+  sprite[8].createFromBmp(parrot08);
+  sprite[9].createFromBmp(parrot09);
 }
 
 void loop()
 {
-  resetWithBootsel();
-  digitalWrite(LED_BUILTIN, HIGH);
-  static TcpServer tcp_server;
-
-  // Wait for a new client to connect
-  auto client = tcp_server.connectClient();
-  if (!client) return;
-  Serial.println("New client connected.");
-  while (client.connected()) {
-    if (!client.available()) break;
-    String data = client.readStringUntil('\n');
-    Serial.print("Received: ");
-    Serial.println(data);
-    client.println("Echo: " + data);
-  }
-
-  client.stop();
-  Serial.println("Client disconnected");
-  digitalWrite(LED_BUILTIN, LOW);
-  delay(500);
+  if (++count == 10) count = 0;
+  sprite[count].pushRotateZoom(&lcd, lcd.width() >> 1, lcd.height() >> 1, 0, zoom, zoom);
 }
